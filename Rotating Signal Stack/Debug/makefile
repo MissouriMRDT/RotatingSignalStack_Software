@@ -61,7 +61,7 @@ main-build: Rotating\ Signal\ Stack.elf secondary-outputs
 
 # Tool invocations
 Rotating\ Signal\ Stack.elf Rotating\ Signal\ Stack.map: $(OBJS) $(USER_OBJS) C:\Users\jrkin\Documents\STM32MX\Rotating\ Signal\ Stack\STM32H563RITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "Rotating Signal Stack.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m33 -T"C:\Users\jrkin\Documents\STM32MX\Rotating Signal Stack\STM32H563RITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Rotating Signal Stack.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+	arm-none-eabi-gcc -o "Rotating Signal Stack.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m33 -T"C:\Users\jrkin\Documents\STM32MX\Rotating Signal Stack\STM32H563RITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Rotating Signal Stack.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

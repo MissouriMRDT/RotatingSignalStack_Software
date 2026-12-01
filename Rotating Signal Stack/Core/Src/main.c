@@ -34,6 +34,9 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define TIM_DAY 1
+#define MAG_DEV_ADDR 0x2C
+#define MAG_RANGE_ADDR 0x0B
+#define MAG_DATA_ADDR 0x80
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -76,7 +79,32 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+uint8_t magReadPacket[4] = {0x01,0x02,0x03,0x04};
+uint8_t magXY_Bits[4] = {};
+void mag_Read() {
+	// LSB_X
+	HAL_I2C_Mem_Read(&hi2c1, MAG_DEV_ADDR << 1, MAG_DATA_ADDR, I2C_MEMADD_SIZE_8BIT, &magReadPacket[0], 1, 1000);
+	// MSB_X
+	HAL_I2C_Mem_Read(&hi2c1, MAG_DEV_ADDR << 1, MAG_DATA_ADDR, I2C_MEMADD_SIZE_8BIT, &magReadPacket[1], 1, 1000);
+	// LSB_Y
+	HAL_I2C_Mem_Read(&hi2c1, MAG_DEV_ADDR << 1, MAG_DATA_ADDR, I2C_MEMADD_SIZE_8BIT, &magReadPacket[2], 1, 1000);
+	// MSB_Y
+	HAL_I2C_Mem_Read(&hi2c1, MAG_DEV_ADDR << 1, MAG_DATA_ADDR, I2C_MEMADD_SIZE_8BIT, &magReadPacket[3], 1, 1000);
+	for (int i = 0; i < 4; i++) {
+		magXY_Bits[i] = magReadPacket[i];
+	}
+}
+float mag_Angle(uint8_t arr[4]) {
+	uint16_t X_Heading = ((uint16_t)arr[1] << 8) | arr[0];
+	uint16_t Y_Heading = ((uint16_t)arr[3] << 8) | arr[2];
 
+	float X_float_Heading = (float)X_Heading;
+	float Y_float_Heading = (float)Y_Heading;
+
+	float mag_angle = atan2(X_float_Heading, Y_float_Heading);
+
+	return mag_angle;
+}
 /* USER CODE END 0 */
 
 /**
@@ -123,21 +151,40 @@ int main(void)
   HAL_GPIO_WritePin(DRIVER_M1_GPIO_Port, DRIVER_M1_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(DRIVER_M2_GPIO_Port, DRIVER_M2_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(DRIVER_DIR_GPIO_Port, DRIVER_DIR_Pin, TIM_DAY);
-  HAL_GPIO_WritePin(DRIVER_nSTBY_GPIO_Port, DRIVER_nSTBY_Pin, TIM_DAY);
   HAL_GPIO_WritePin(DRIVER_EN_GPIO_Port, DRIVER_EN_Pin, TIM_DAY);
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 1);
+//  HAL_GPIO_WritePin(DRIVER_nSTBY_GPIO_Port, DRIVER_nSTBY_Pin, TIM_DAY);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 65535);
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint8_t real_super_mag_reading[4] = {0x01, 0x00, 0x00, 0x00};
+  float angle_mag = mag_Angle(real_super_mag_reading);
+
+
+
+
+
+
+
+
+
   int temp = HAL_GPIO_ReadPin(DRIVER_STEP_GPIO_Port, DRIVER_STEP_Pin);
   while (TIM_DAY)
   {
     /* USER CODE END WHILE */
 	  if (temp != HAL_GPIO_ReadPin(DRIVER_STEP_GPIO_Port, DRIVER_STEP_Pin)){
 		  	printf("Motor speen\n %d \n", HAL_GPIO_ReadPin(DRIVER_STEP_GPIO_Port, DRIVER_STEP_Pin));
+		  	printf("Variables: \n %d\n %d\n %d\n %d\n %d\n %d\n",
+		  			HAL_GPIO_ReadPin(DRIVER_M0_GPIO_Port, DRIVER_M0_Pin),
+		  			HAL_GPIO_ReadPin(DRIVER_M1_GPIO_Port, DRIVER_M1_Pin),
+					HAL_GPIO_ReadPin(DRIVER_M2_GPIO_Port, DRIVER_M2_Pin),
+					HAL_GPIO_ReadPin(DRIVER_DIR_GPIO_Port, DRIVER_DIR_Pin),
+					HAL_GPIO_ReadPin(DRIVER_nSTBY_GPIO_Port, DRIVER_nSTBY_Pin),
+					HAL_GPIO_ReadPin(DRIVER_EN_GPIO_Port, DRIVER_EN_Pin)
+					);
 	  }
     /* USER CODE BEGIN 3 */
 
