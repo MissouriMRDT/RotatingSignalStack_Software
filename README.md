@@ -1,4 +1,4 @@
-# Arm Board Software
+# Rotating Signal Stack Software
 ## Overview
 <DESCRIPTION OF SOFTARE>
 
